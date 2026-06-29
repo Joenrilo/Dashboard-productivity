@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SERPET JR - Dashboard de Productividad Ambiental</title>
+    <!-- Import Google Fonts (Outfit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(17, 24, 39, 0.85);
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --primary: #10b981; /* Emerald */
+            --primary-glow: rgba(16, 185, 129, 0.15);
+            --secondary: #3b82f6; /* Blue */
+            --warning: #f59e0b; /* Amber */
+            --danger: #ef4444; /* Red */
+            --info: #06b6d4; /* Cyan */
+            --accent: #8b5cf6; /* Purple */
+            
+            --font-main: 'Outfit', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Container Layout */
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header section */
+        header {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .brand-info h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-meta {
+            text-align: right;
+        }
+
+        .header-meta .date-range-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Filter Panel */
+        .filters-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .filters-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+            margin-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 16px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: var(--font-main);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        /* KPI Cards section */
+        .kpis-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--card-accent, var(--primary));
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-icon {
+            font-size: 20px;
+            color: var(--card-accent, var(--primary));
+            background: rgba(255, 255, 255, 0.03);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        .kpi-footer {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kpi-trend {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .kpi-trend.positive { color: var(--primary); }
+        .kpi-trend.warning { color: var(--warning); }
+        .kpi-trend.negative { color: var(--danger); }
+
+        /* Main Dashboard Grid */
+        .charts-row-top {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .charts-row-bottom {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        /* Tabs Layout */
+        .tabs-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: var(--primary-glow);
+            box-shadow: inset 0 -2px 0 var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-row-top, .charts-row-bottom {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 380px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            color: #fff;
+        }
+
+        .chart-subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .chart-container {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Maintenance & Issue Log Section */
+        .insights-section {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .insights-header {
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .insights-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .insight-item {
+            background: rgba(245, 158, 11, 0.04);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            border-left: 4px solid var(--warning);
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .insight-item:hover {
+            background: rgba(245, 158, 11, 0.07);
+        }
+
+        .insight-item.critical {
+            background: rgba(239, 68, 68, 0.04);
+            border-color: rgba(239, 68, 68, 0.15);
+            border-left-color: var(--danger);
+        }
+
+        .insight-item.critical:hover {
+            background: rgba(239, 68, 68, 0.07);
+        }
+
+        .insight-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .insight-date {
+            color: var(--text-secondary);
+        }
+
+        .insight-vehicle {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .insight-text {
+            font-size: 12.5px;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        /* Explorer Data Table Section */
+        .explorer-section {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .explorer-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 16px;
+            padding-left: 36px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-wrapper input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .table-responsive {
+            width: 100%;
+            max-height: 320px;
+            overflow-y: auto;
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(15, 23, 42, 1);
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 14px 16px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            white-space: nowrap;
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .status-pill.servicio { background: rgba(16, 185, 129, 0.15); color: var(--primary); }
+        .status-pill.disponible { background: rgba(59, 130, 246, 0.15); color: var(--secondary); }
+        .status-pill.mantenimiento { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .status-pill.inactivo { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .status-pill.descanso { background: rgba(139, 92, 246, 0.15); color: var(--accent); }
+        .status-pill.interno { background: rgba(6, 182, 212, 0.15); color: var(--info); }
+        
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        .load-more-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .load-more-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: none; border: none;
+            color: var(--text-secondary);
+            font-size: 24px; cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover { color: #fff; }
+        
+        .modal-title {
+            color: #fff; font-size: 18px; font-weight: 600;
+            margin-bottom: 20px; padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-section { margin-bottom: 16px; }
+        .modal-section h4 {
+            color: var(--primary); font-size: 13px; font-weight: 600;
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .modal-section p {
+            color: var(--text-primary); font-size: 14px; line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="header-brand">
+                <div class="brand-logo">S</div>
+                <div class="brand-info">
+                    <h1>SERPET JR</h1>
+                    <p>Dashboard de Productividad Ambiental & Flota</p>
+                </div>
+            </div>
+            <div class="header-meta">
+                <div class="date-range-badge">
+                    <span id="date-badge-range">Rango de Datos</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters Section -->
+        <section class="filters-panel">
+            <div class="filters-title">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="display:inline-block; vertical-align:middle;">
+                    <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.33L10 8.293V11.5a.5.5 0 0 1-.29.458L8 13.5a.5.5 0 0 1-.71-.458V8.293L2.628 3.83A.5.5 0 0 1 2.5 3.5v-2z"/>
+                </svg>
+                Filtros Operativos
+            </div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="filter-start-date">Fecha Inicio</label>
+                    <input type="date" id="filter-start-date">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-end-date">Fecha Fin</label>
+                    <input type="date" id="filter-end-date">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-category" title="Usa Ctrl para selección múltiple">Categoría de Equipo</label>
+                    <select id="filter-category" multiple size="4">
+                        <option value="ALL" selected>Todas las Categorías</option>
+                    </select>
+                </div>
+                <!-- Placa Sub-filter -->
+                <div class="filter-group">
+                    <label for="filter-plate" title="Usa Ctrl para selección múltiple">Placa</label>
+                    <select id="filter-plate" multiple size="4">
+                        <option value="ALL" selected>Todas las Placas</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-client" title="Usa Ctrl para selección múltiple">Cliente</label>
+                    <select id="filter-client" multiple size="4">
+                        <option value="ALL" selected>Todos los Clientes</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-status">Estado del Vehículo</label>
+                    <select id="filter-status">
+                        <option value="ALL">Todos los Estados</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button id="btn-reset" class="btn btn-reset">Restablecer</button>
+                    <button id="btn-apply" class="btn btn-primary">Aplicar Filtros</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs Header -->
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab('tab-fp')">Gestión Flota Propia</button>
+            <button class="tab-btn" onclick="switchTab('tab-global')">Operación Global & Terceros</button>
+        </div>
+
+        <!-- TAB 1: FLOTA PROPIA -->
+        <div id="tab-fp" class="tab-content active">
+            <section class="kpis-container">
+                <div class="kpi-card" style="--card-accent: var(--primary);" onclick="openKpiModal(1)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">1. DISPONIBILIDAD TÉCNICA (MANTENIMIENTO Y HSE)</span>
+                        <span class="kpi-icon">⚙️</span>
+                    </div>
+                    <div class="kpi-value" id="kpi1-val">0%</div>
+                    <div class="kpi-footer">Promedio del periodo</div>
+                </div>
+                <div class="kpi-card" style="--card-accent: var(--secondary);" onclick="openKpiModal(2)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">2. EFICIENCIA DE DESPACHO (COMERCIAL Y OPERACIONES)</span>
+                        <span class="kpi-icon">📈</span>
+                    </div>
+                    <div class="kpi-value" id="kpi2-val">0%</div>
+                    <div class="kpi-footer">Promedio del periodo</div>
+                </div>
+                <div class="kpi-card" style="--card-accent: var(--warning);" onclick="openKpiModal(3)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">3. PRODUCTIVIDAD BRUTA (GERENCIA)</span>
+                        <span class="kpi-icon">💰</span>
+                    </div>
+                    <div class="kpi-value" id="kpi3-val">0%</div>
+                    <div class="kpi-footer">Promedio del periodo</div>
+                </div>
+            </section>
+
+            <section class="charts-row-top">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Evolución de KPIs - Flota Propia</div>
+                            <div class="chart-subtitle">Línea de tendencia de métricas operativas</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-kpis-fp"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Distribución Diaria de Estados</div>
+                            <div class="chart-subtitle">Flota Propia (Proporción 100%)</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-status-fp"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerts Section -->
+            <section class="explorer-section" style="margin-top: 24px; border-left: 4px solid var(--danger);">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title" style="font-size: 16px;">🛠️ Alertas: Equipos Críticos en Mantenimiento (3+ días continuos)</div>
+                    </div>
+                </div>
+                <div id="maintenance-alerts-container" style="padding: 0 24px 24px;">
+                    <!-- Rendered by JS -->
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: OPERACIÓN GLOBAL & TERCEROS -->
+        <div id="tab-global" class="tab-content">
+            <section class="kpis-container">
+                <div class="kpi-card" style="--card-accent: var(--info);" onclick="openKpiModal(4)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">4. VOL. OPERATIVO GLOBAL (DIR. OPS.)</span>
+                        <span class="kpi-icon">🌍</span>
+                    </div>
+                    <div class="kpi-value" id="kpi4-val">0</div>
+                    <div class="kpi-footer">viajes/días (Promedio)</div>
+                </div>
+                <div class="kpi-card" style="--card-accent: var(--danger);" onclick="openKpiModal(5)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">5. ÍNDICE DE TERCERIZACIÓN (DIR. OPS.)</span>
+                        <span class="kpi-icon">🤝</span>
+                    </div>
+                    <div class="kpi-value" id="kpi5-val">0%</div>
+                    <div class="kpi-footer">Promedio del periodo</div>
+                </div>
+                <div class="kpi-card" style="--card-accent: var(--accent);" onclick="openKpiModal(6)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">6. CONFIABILIDAD TERCERO (OPERACIONES)</span>
+                        <span class="kpi-icon">🛡️</span>
+                    </div>
+                    <div class="kpi-value" id="kpi6-val">0%</div>
+                    <div class="kpi-footer">Promedio del periodo</div>
+                </div>
+            </section>
+
+            <section class="charts-row-top" style="grid-template-columns: 1fr;">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Capacidad Operativa en el Tiempo</div>
+                            <div class="chart-subtitle">Propia vs Terceros (Volumen de equipos)</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-volume"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <!-- Driver Productivity Section -->
+        <section class="explorer-section" style="border-left: 4px solid var(--info);">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Productividad por Conductor</div>
+                    <div class="chart-subtitle" id="driver-totals">Clasificación y días laborados por operador</div>
+                </div>
+            </div>
+            <div class="explorer-controls">
+                <div class="search-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-driver-input" placeholder="Buscar por conductor...">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Conductor</th>
+                            <th style="color: var(--primary);">Días en Servicio</th>
+                            <th style="color: var(--info);">Días Interno Serpet</th>
+                            <th style="color: var(--secondary);">Días Disponible</th>
+                            <th style="color: var(--warning);">Mantenimiento</th>
+                            <th style="color: var(--danger);">Inactivo / Descanso</th>
+                            <th>Total Días</th>
+                            <th>Uptime Conductor (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="driver-table-body">
+                        <!-- Driver productivity rows generated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Issues and Observations Log -->
+        <section class="insights-section">
+            <div class="insights-header">
+                <div class="insights-title">Novedades y Registro de Mantenimientos</div>
+                <div id="insights-count" style="font-size:12px; color:var(--text-secondary);">0 Novedades detectadas</div>
+            </div>
+            <div class="insights-grid" id="insights-log">
+                <!-- Insights generated dynamically -->
+            </div>
+        </section>
+
+        <!-- Explorer Section (Data Table) -->
+        <section class="explorer-section">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Explorador de Registros Diarios</div>
+                    <div class="chart-subtitle" id="table-totals">Mostrando 0 de 0 registros</div>
+                </div>
+            </div>
+            <div class="explorer-controls">
+                <div class="search-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Buscar por placa, conductor, cliente, observaciones...">
+                </div>
+                <button id="btn-export" class="btn btn-reset">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" style="margin-right:6px; display:inline-block; vertical-align:middle;">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                    </svg>
+                    Exportar a CSV
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Categoría</th>
+                            <th>Placa</th>
+                            <th>Conductor</th>
+                            <th>Estado</th>
+                            <th>Cliente</th>
+                            <th>Ubicación</th>
+                            <th>Orden de Trabajo</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Rows rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-footer">
+                <span id="pagination-info">Mostrando 0 - 0</span>
+                <button id="btn-load-more" class="btn load-more-btn">Cargar Más Registros</button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- KPI Explanation Modal -->
+    <div id="kpi-modal" class="modal-overlay" onclick="if(event.target===this) closeKpiModal()">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeKpiModal()">&times;</button>
+            <h3 id="modal-kpi-title" class="modal-title"></h3>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h4>Concepto General</h4>
+                    <p id="modal-kpi-general"></p>
+                </div>
+                <div class="modal-section">
+                    <h4>Lectura del Dato Actual</h4>
+                    <p id="modal-kpi-specific"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Detail Modal -->
+    <div id="chart-modal" class="modal-overlay" onclick="if(event.target===this) closeChartModal()">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeChartModal()">&times;</button>
+            <h3 id="modal-chart-title" class="modal-title"></h3>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h4>Concepto General</h4>
+                    <p id="modal-chart-general"></p>
+                </div>
+                <div class="modal-section">
+                    <h4>Equipos Detallados (Flota Propia)</h4>
+                    <div id="modal-chart-list" style="margin-top: 12px; max-height: 250px; overflow-y: auto; padding-right: 4px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the raw data variable (data.js) -->
+    <script src="data.js"></script>
+    
+    <!-- Main Dashboard Controller Logic -->
+    <script>
+        // Constants & Config
+        const STATUS_CLASSES = {
+            'EN SERVICIO': 'servicio',
+            'DISPONIBLE': 'disponible',
+            'MANTENIMIENTO': 'mantenimiento',
+            'INACTIVOS': 'inactivo',
+            'DESCANSOS -PERMISOS': 'descanso',
+            'INTERNO SERPET': 'interno'
+        };
+
+        // State variables
+        let filteredData = [];
+        let displayedRowsLimit = 50;
+        let chartInstances = {};
+
+        // Helper to update or create Chart.js instances
+        function updateChart(id, type, data, options) {
+            if (chartInstances[id]) {
+                chartInstances[id].data = data;
+                if (options) {
+                    chartInstances[id].options = options;
+                }
+                chartInstances[id].update();
+            } else {
+                const ctx = document.getElementById(id).getContext('2d');
+                chartInstances[id] = new Chart(ctx, { type, data, options });
+            }
+        }
+
+        // Helper to format Spanish dates
+        function formatSpanishDate(dateStr) {
+            if (!dateStr) return '';
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parseInt(parts[2])} ${months[parseInt(parts[1]) - 1]} ${parts[0]}`;
+        }
+
+        // Initialize selectors
+        function initSelectors() {
+            const categories = new Set();
+            const clients = new Set();
+            const statuses = new Set();
+            let minDate = '9999-12-31';
+            let maxDate = '0000-01-01';
+
+            PRODUCTIVITY_DATA.forEach(row => {
+                if (row.category) categories.add(row.category);
+                if (row.client && row.client !== 'N/A') clients.add(row.client);
+                if (row.status) statuses.add(row.status);
+                if (row.date) {
+                    if (row.date < minDate) minDate = row.date;
+                    if (row.date > maxDate) maxDate = row.date;
+                }
+            });
+
+            const dateStartInput = document.getElementById('filter-start-date');
+            const dateEndInput = document.getElementById('filter-end-date');
+            
+            dateStartInput.min = minDate;
+            dateStartInput.max = maxDate;
+            dateStartInput.value = minDate;
+
+            dateEndInput.min = minDate;
+            dateEndInput.max = maxDate;
+            dateEndInput.value = maxDate;
+
+            document.getElementById('date-badge-range').textContent = `${formatSpanishDate(minDate)} - ${formatSpanishDate(maxDate)}`;
+
+            // Populate category select
+            const categorySelect = document.getElementById('filter-category');
+            Array.from(categories).sort().forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                categorySelect.appendChild(opt);
+            });
+
+            // Client select is now populated dynamically via updatePlateSelectOptions -> updateClientSelectOptions
+
+            // Populate status select
+            const statusSelect = document.getElementById('filter-status');
+            Array.from(statuses).sort().forEach(stat => {
+                const opt = document.createElement('option');
+                opt.value = stat;
+                opt.textContent = stat;
+                statusSelect.appendChild(opt);
+            });
+
+            // Set Placa options initially
+            updatePlateSelectOptions();
+        }
+
+        // Helper to get selected values from multi-select
+        function getSelectedValues(selectId) {
+            const select = document.getElementById(selectId);
+            const values = Array.from(select.selectedOptions).map(opt => opt.value);
+            return values.length > 0 ? values : ['ALL'];
+        }
+
+        // Update Placa dropdown dynamically based on category
+        function updatePlateSelectOptions() {
+            const categories = getSelectedValues('filter-category');
+            const plateSelect = document.getElementById('filter-plate');
+            const previousValues = getSelectedValues('filter-plate');
+            
+            plateSelect.innerHTML = '<option value="ALL">Todas las Placas</option>';
+            
+            const plates = new Set();
+            PRODUCTIVITY_DATA.forEach(row => {
+                if (categories.includes('ALL') || categories.includes(row.category)) {
+                    if (row.plate) plates.add(row.plate);
+                }
+            });
+
+            Array.from(plates).sort().forEach(plate => {
+                const opt = document.createElement('option');
+                opt.value = plate;
+                opt.textContent = plate;
+                // Restore previous selection if still valid
+                if (previousValues.includes(plate)) {
+                    opt.selected = true;
+                }
+                plateSelect.appendChild(opt);
+            });
+
+            // If ALL was selected previously or no specific plate is valid anymore
+            if (previousValues.includes('ALL') || Array.from(plateSelect.selectedOptions).length === 0) {
+                plateSelect.options[0].selected = true;
+            }
+
+            // Cascade to client select
+            updateClientSelectOptions();
+        }
+
+        // Update Client dropdown dynamically based on category and plate
+        function updateClientSelectOptions() {
+            const categories = getSelectedValues('filter-category');
+            const plates = getSelectedValues('filter-plate');
+            const clientSelect = document.getElementById('filter-client');
+            const previousValues = getSelectedValues('filter-client');
+            
+            clientSelect.innerHTML = '<option value="ALL">Todos los Clientes</option>';
+            
+            const clients = new Set();
+            PRODUCTIVITY_DATA.forEach(row => {
+                const categoryMatch = categories.includes('ALL') || categories.includes(row.category);
+                const plateMatch = plates.includes('ALL') || plates.includes(row.plate);
+                
+                if (categoryMatch && plateMatch) {
+                    if (row.client && row.client !== 'N/A') clients.add(row.client);
+                }
+            });
+
+            Array.from(clients).sort().forEach(cli => {
+                const opt = document.createElement('option');
+                opt.value = cli;
+                opt.textContent = cli;
+                // Restore previous selection if still valid
+                if (previousValues.includes(cli)) {
+                    opt.selected = true;
+                }
+                clientSelect.appendChild(opt);
+            });
+
+            // If ALL was selected previously or no specific client is valid anymore
+            if (previousValues.includes('ALL') || Array.from(clientSelect.selectedOptions).length === 0) {
+                clientSelect.options[0].selected = true;
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const startDate = document.getElementById('filter-start-date').value;
+            const endDate = document.getElementById('filter-end-date').value;
+            const categories = getSelectedValues('filter-category');
+            const plates = getSelectedValues('filter-plate');
+            const clients = getSelectedValues('filter-client');
+            const status = document.getElementById('filter-status').value; // Single select
+            const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+
+            document.getElementById('date-badge-range').textContent = `${formatSpanishDate(startDate)} - ${formatSpanishDate(endDate)}`;
+
+            filteredData = PRODUCTIVITY_DATA.filter(row => {
+                // Date match
+                if (row.date < startDate || row.date > endDate) return false;
+                
+                // Category match
+                if (!categories.includes('ALL') && !categories.includes(row.category)) return false;
+
+                // Placa match
+                if (!plates.includes('ALL') && !plates.includes(row.plate)) return false;
+
+                // Client match
+                if (!clients.includes('ALL') && !clients.includes(row.client)) return false;
+
+                // Status match
+                if (status !== 'ALL' && row.status !== status) return false;
+
+                // Search match
+                if (searchVal !== '') {
+                    const matchText = `${row.plate} ${row.driver} ${row.client} ${row.location} ${row.observations} ${row.ot} ${row.category}`.toLowerCase();
+                    if (!matchText.includes(searchVal)) return false;
+                }
+
+                return true;
+            });
+
+            displayedRowsLimit = 50;
+
+            calculateAdvancedKPIs();
+            renderAdvancedCharts();
+            renderInsights();
+            renderDriverProductivity();
+            renderMaintenanceAlerts();
+            renderTable();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            const dateStartInput = document.getElementById('filter-start-date');
+            const dateEndInput = document.getElementById('filter-end-date');
+            
+            dateStartInput.value = dateStartInput.min;
+            dateEndInput.value = dateEndInput.max;
+            
+            // Helper to reset multi-selects to 'ALL' option
+            const resetMultiSelect = (id) => {
+                const sel = document.getElementById(id);
+                Array.from(sel.options).forEach(opt => opt.selected = false);
+                if (sel.options.length > 0) sel.options[0].selected = true;
+            };
+
+            resetMultiSelect('filter-category');
+            resetMultiSelect('filter-plate');
+            resetMultiSelect('filter-client');
+            
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-driver-input').value = '';
+
+            updatePlateSelectOptions();
+            applyFilters();
+        }
+
+        // Switch Tab functionality
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Calculate Advanced KPIs (Pandas logic ported to JS)
+        function calculateAdvancedKPIs() {
+            const dailyData = {};
+            let totalFP_Total = 0, totalFP_Operativa = 0, totalFP_Servicio = 0, totalFP_Interno = 0;
+            let totalTER_Total = 0, totalTER_Servicio = 0;
+            let daysCount = 0;
+            
+            // Expose globally for the Modal to read the latest values
+            window.latestKPIValues = { kpi1: 0, kpi2: 0, kpi3: 0, kpi4: 0, kpi5: 0, kpi6: 0 };
+            
+            // Group by Date
+            filteredData.forEach(row => {
+                if (!dailyData[row.date]) {
+                    dailyData[row.date] = {
+                        FP_Total: 0, FP_Servicio: 0, FP_Interno: 0, FP_Disponible: 0,
+                        TER_Total: 0, TER_Servicio: 0
+                    };
+                }
+                const day = dailyData[row.date];
+                
+                if (row.category !== 'TERCEROS') {
+                    day.FP_Total++;
+                    if (row.status === 'EN SERVICIO') day.FP_Servicio++;
+                    if (row.status === 'INTERNO SERPET') day.FP_Interno++;
+                    if (row.status === 'DISPONIBLE') day.FP_Disponible++;
+                } else {
+                    day.TER_Total++;
+                    if (row.status === 'EN SERVICIO') day.TER_Servicio++;
+                }
+            });
+
+            // Calculate daily KPIs and accumulate for averages
+            let sumKpi1 = 0, sumKpi2 = 0, sumKpi3 = 0, sumKpi4 = 0, sumKpi5 = 0, sumKpi6 = 0;
+            let sumFP_Total = 0, sumFP_Operativa = 0, sumFP_ServicioInterno = 0;
+            let sumTER_Total = 0, sumTER_Servicio = 0;
+
+            window.kpiDataSeries = []; // Expose for charts
+
+            Object.keys(dailyData).sort().forEach(date => {
+                const day = dailyData[date];
+                const FP_Operativa = day.FP_Servicio + day.FP_Interno + day.FP_Disponible;
+                const FP_ServicioInterno = day.FP_Servicio + day.FP_Interno;
+
+                sumFP_Total += day.FP_Total;
+                sumFP_Operativa += FP_Operativa;
+                sumFP_ServicioInterno += FP_ServicioInterno;
+                sumTER_Total += day.TER_Total;
+                sumTER_Servicio += day.TER_Servicio;
+
+                const kpi1 = day.FP_Total > 0 ? (FP_Operativa / day.FP_Total) * 100 : 0;
+                const kpi2 = FP_Operativa > 0 ? (FP_ServicioInterno / FP_Operativa) * 100 : 0;
+                const kpi3 = day.FP_Total > 0 ? (FP_ServicioInterno / day.FP_Total) * 100 : 0;
+                
+                const kpi4 = FP_ServicioInterno + day.TER_Servicio;
+                const kpi5 = kpi4 > 0 ? (day.TER_Servicio / kpi4) * 100 : 0;
+                const kpi6 = day.TER_Total > 0 ? (day.TER_Servicio / day.TER_Total) * 100 : 0;
+
+                sumKpi1 += kpi1; sumKpi2 += kpi2; sumKpi3 += kpi3;
+                sumKpi4 += kpi4; sumKpi5 += kpi5; sumKpi6 += kpi6;
+                daysCount++;
+
+                window.kpiDataSeries.push({ date, kpi1, kpi2, kpi3, kpi4, kpi5, kpi6, ...day });
+            });
+
+            if (daysCount > 0) {
+                const avgFP_Total = Math.round(sumFP_Total / daysCount);
+                const avgFP_Operativa = Math.round(sumFP_Operativa / daysCount);
+                const avgFP_ServicioInterno = Math.round(sumFP_ServicioInterno / daysCount);
+                const avgTER_Total = Math.round(sumTER_Total / daysCount);
+                const avgTER_Servicio = Math.round(sumTER_Servicio / daysCount);
+                const avgVolGlobal = avgFP_ServicioInterno + avgTER_Servicio;
+
+                window.latestKPIValues = {
+                    kpi1: (sumKpi1 / daysCount).toFixed(1) + '%',
+                    kpi1_abs: `${avgFP_Operativa} / ${avgFP_Total}`,
+                    kpi2: (sumKpi2 / daysCount).toFixed(1) + '%',
+                    kpi2_abs: `${avgFP_ServicioInterno} / ${avgFP_Operativa}`,
+                    kpi3: (sumKpi3 / daysCount).toFixed(1) + '%',
+                    kpi3_abs: `${avgFP_ServicioInterno} / ${avgFP_Total}`,
+                    kpi4: Math.round(sumKpi4 / daysCount),
+                    kpi4_abs: `${avgFP_ServicioInterno} Propia + ${avgTER_Servicio} Terceros`,
+                    kpi5: (sumKpi5 / daysCount).toFixed(1) + '%',
+                    kpi5_abs: `${avgTER_Servicio} / ${avgVolGlobal}`,
+                    kpi6: (sumKpi6 / daysCount).toFixed(1) + '%',
+                    kpi6_abs: `${avgTER_Servicio} / ${avgTER_Total}`
+                };
+
+                const formatVal = (val, abs) => `${val} <span style="font-size: 14px; color: rgba(255,255,255,0.6); font-weight: 500; margin-left: 6px;">(${abs})</span>`;
+
+                document.getElementById('kpi1-val').innerHTML = formatVal(window.latestKPIValues.kpi1, window.latestKPIValues.kpi1_abs);
+                document.getElementById('kpi2-val').innerHTML = formatVal(window.latestKPIValues.kpi2, window.latestKPIValues.kpi2_abs);
+                document.getElementById('kpi3-val').innerHTML = formatVal(window.latestKPIValues.kpi3, window.latestKPIValues.kpi3_abs);
+                document.getElementById('kpi4-val').innerHTML = formatVal(window.latestKPIValues.kpi4, window.latestKPIValues.kpi4_abs);
+                document.getElementById('kpi5-val').innerHTML = formatVal(window.latestKPIValues.kpi5, window.latestKPIValues.kpi5_abs);
+                document.getElementById('kpi6-val').innerHTML = formatVal(window.latestKPIValues.kpi6, window.latestKPIValues.kpi6_abs);
+            } else {
+                ['kpi1-val', 'kpi2-val', 'kpi3-val', 'kpi4-val', 'kpi5-val', 'kpi6-val'].forEach(id => {
+                    document.getElementById(id).innerHTML = id === 'kpi4-val' ? '0' : '0%';
+                    if (window.latestKPIValues) {
+                        window.latestKPIValues[id.replace('-val','')] = id === 'kpi4-val' ? '0' : '0%';
+                        window.latestKPIValues[id.replace('-val','') + '_abs'] = '0 / 0';
+                    }
+                });
+                document.getElementById('kpi4-val').textContent = '0';
+                if (window.latestKPIValues) window.latestKPIValues.kpi4 = '0';
+            }
+        }
+
+        // Modal Logic for KPI Explanations
+        const KPI_DEFINITIONS = {
+            1: {
+                title: "1. DISPONIBILIDAD TÉCNICA (MANTENIMIENTO Y HSE)",
+                general: "Mide el porcentaje de la flota propia que está en condiciones mecánicas y operativas para trabajar (excluyendo vehículos en mantenimiento o inactivos permanentes). Fórmula: (Flota Operativa / Flota Total).",
+                specific: (val) => `Durante este periodo, en promedio el <b>${val}</b> de los equipos propios de la empresa estuvieron listos mecánicamente y disponibles para ser asignados a un servicio.`
+            },
+            2: {
+                title: "2. EFICIENCIA DE DESPACHO (COMERCIAL Y OPERACIONES)",
+                general: "Mide qué tan bien el Área Comercial y Operaciones están asignando viajes a los equipos que ya están listos para trabajar. Fórmula: (Flota en Servicio / Flota Operativa).",
+                specific: (val) => `De toda la flota que estuvo mecánicamente lista y disponible, el Área Comercial y Operaciones logró ubicar a un <b>${val}</b> en un servicio real generando valor.`
+            },
+            3: {
+                title: "3. PRODUCTIVIDAD BRUTA (GERENCIA)",
+                general: "Mide el retorno operativo global sobre todos los activos propios, sin importar su estado. Es el indicador más duro de rentabilidad de la flota. Fórmula: (Flota en Servicio / Flota Total).",
+                specific: (val) => `Considerando el 100% de los vehículos que posee la empresa (incluyendo los inactivos permanentes), solo el <b>${val}</b> estuvo generando servicios durante este periodo.`
+            },
+            4: {
+                title: "4. VOL. OPERATIVO GLOBAL (DIR. OPS.)",
+                general: "Representa la capacidad y el volumen total de atención a clientes sumando los esfuerzos propios y de los subcontratistas (Terceros).",
+                specific: (val) => `En promedio, se ejecutaron <b>${val}</b> viajes o servicios diarios totales combinando la flota de Serpet y la flota de Terceros.`
+            },
+            5: {
+                title: "5. ÍNDICE DE TERCERIZACIÓN (DIR. OPS.)",
+                general: "Mide la dependencia operativa de la empresa sobre la flota de terceros para cumplir con la demanda del cliente. Fórmula: (Servicios Terceros / Volumen Total).",
+                specific: (val) => `El <b>${val}</b> de toda la operación y servicios ejecutados en este periodo fueron cubiertos y pagados a subcontratistas externos.`
+            },
+            6: {
+                title: "6. CONFIABILIDAD TERCERO (OPERACIONES)",
+                general: "Evalúa el desempeño real de los terceros frente a su teórica disponibilidad. Mide la tasa de éxito de los subcontratistas. Fórmula: (Terceros en Servicio / Terceros Totales).",
+                specific: (val) => `De todos los terceros registrados en el sistema para trabajar, el <b>${val}</b> se reportó y estuvo activamente ejecutando un servicio de manera confiable.`
+            }
+        };
+
+        function openKpiModal(kpiId) {
+            const def = KPI_DEFINITIONS[kpiId];
+            if (!def) return;
+            
+            const currentValue = window.latestKPIValues ? window.latestKPIValues[`kpi${kpiId}`] : '0';
+            
+            document.getElementById('modal-kpi-title').textContent = def.title;
+            document.getElementById('modal-kpi-general').textContent = def.general;
+            document.getElementById('modal-kpi-specific').innerHTML = def.specific(currentValue);
+            
+            const modal = document.getElementById('kpi-modal');
+            modal.style.display = 'flex';
+            // slight delay to allow display:flex to apply before adding opacity
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        function closeKpiModal() {
+            const modal = document.getElementById('kpi-modal');
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        // Chart Modal Logic
+        const STATUS_CONCEPTS = {
+            'EN SERVICIO': 'Equipos de la flota propia que se encontraban activos operando o ejecutando viajes de acuerdo a la operación diaria.',
+            'INTERNO SERPET': 'Equipos propios dedicados a operaciones internas o traslados corporativos no comerciales.',
+            'DISPONIBLE': 'Equipos propios listos mecánicamente y ubicados en base, pero que no tuvieron asignación de viaje.',
+            'MANTENIMIENTO': 'Equipos propios ingresados al taller por mantenimiento preventivo, correctivo o fallas que impidieron su operación.',
+            'DESCANSOS -PERMISOS': 'Conductores titulares en día de descanso, permiso o incapacidad afectando la operación del equipo asignado.',
+            'INACTIVOS': 'Equipos inoperativos a largo plazo por paradas extendidas o baja temporal.'
+        };
+
+        const STATUS_COLORS_HEX = {
+            'EN SERVICIO': '#10b981', 'INTERNO SERPET': '#06b6d4', 'DISPONIBLE': '#3b82f6',
+            'MANTENIMIENTO': '#f59e0b', 'DESCANSOS -PERMISOS': '#8b5cf6', 'INACTIVOS': '#ef4444'
+        };
+
+        function openChartModal(date, status) {
+            const listContainer = document.getElementById('modal-chart-list');
+            
+            document.getElementById('modal-chart-title').textContent = `${status} (${formatSpanishDate(date)})`;
+            document.getElementById('modal-chart-general').textContent = STATUS_CONCEPTS[status] || 'Detalle de equipos para este estado en la fecha seleccionada.';
+
+            // Filter Data for that specific date and status (Flota Propia only)
+            const subset = filteredData.filter(d => d.date === date && d.status === status && d.category !== 'TERCEROS');
+            
+            if (subset.length === 0) {
+                listContainer.innerHTML = '<p style="color: var(--text-secondary); font-size: 14px;">No se encontraron registros detallados para este estado.</p>';
+            } else {
+                let html = '<div style="display: flex; flex-direction: column; gap: 8px;">';
+                subset.forEach(item => {
+                    html += `
+                        <div style="background: rgba(255,255,255,0.04); padding: 12px 16px; border-radius: 8px; border-left: 3px solid ${STATUS_COLORS_HEX[status] || 'var(--primary)'}; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 700; color: #fff; font-size: 14px;">${item.plate}</span>
+                            <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">${item.category}</span>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                listContainer.innerHTML = html;
+            }
+
+            const modal = document.getElementById('chart-modal');
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        function closeChartModal() {
+            const modal = document.getElementById('chart-modal');
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        // Render Advanced Charts
+        function renderAdvancedCharts() {
+            if (!window.kpiDataSeries || window.kpiDataSeries.length === 0) return;
+
+            const dates = window.kpiDataSeries.map(d => formatSpanishDate(d.date));
+
+            // Chart 1: Evolución de KPIs - Flota Propia (Line)
+            updateChart('chart-kpis-fp', 'line', {
+                labels: dates,
+                datasets: [
+                    {
+                        label: '1. DISPONIBILIDAD TÉCNICA (MANTENIMIENTO Y HSE) (%)',
+                        data: window.kpiDataSeries.map(d => d.kpi1),
+                        borderColor: '#10b981', backgroundColor: '#10b981',
+                        tension: 0.3, borderWidth: 2, pointRadius: dates.length > 30 ? 0 : 3
+                    },
+                    {
+                        label: '2. EFICIENCIA DE DESPACHO (COMERCIAL Y OPERACIONES) (%)',
+                        data: window.kpiDataSeries.map(d => d.kpi2),
+                        borderColor: '#3b82f6', backgroundColor: '#3b82f6',
+                        tension: 0.3, borderWidth: 2, pointRadius: dates.length > 30 ? 0 : 3
+                    },
+                    {
+                        label: '3. PRODUCTIVIDAD BRUTA (GERENCIA) (%)',
+                        data: window.kpiDataSeries.map(d => d.kpi3),
+                        borderColor: '#f59e0b', backgroundColor: '#f59e0b',
+                        tension: 0.3, borderWidth: 2, pointRadius: dates.length > 30 ? 0 : 3
+                    }
+                ]
+            }, {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Outfit' } } } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            });
+
+            // Chart 2: Distribución Diaria de Estados - Flota Propia (100% Stacked Bar)
+            const statusLabelsList = ['EN SERVICIO', 'INTERNO SERPET', 'DISPONIBLE', 'MANTENIMIENTO', 'DESCANSOS -PERMISOS', 'INACTIVOS'];
+            const statusColorsMap = {
+                'EN SERVICIO': '#10b981', 'INTERNO SERPET': '#06b6d4', 'DISPONIBLE': '#3b82f6',
+                'MANTENIMIENTO': '#f59e0b', 'DESCANSOS -PERMISOS': '#8b5cf6', 'INACTIVOS': '#ef4444'
+            };
+            
+            // Calculate daily percentages
+            const dailyStatus = {};
+            filteredData.forEach(row => {
+                if (row.category !== 'TERCEROS' && statusLabelsList.includes(row.status)) {
+                    if (!dailyStatus[row.date]) dailyStatus[row.date] = { total: 0 };
+                    if (!dailyStatus[row.date][row.status]) dailyStatus[row.date][row.status] = 0;
+                    dailyStatus[row.date][row.status]++;
+                    dailyStatus[row.date].total++;
+                }
+            });
+
+            const barDates = Object.keys(dailyStatus).sort();
+            const datasets100 = statusLabelsList.map(status => {
+                return {
+                    label: status,
+                    backgroundColor: statusColorsMap[status],
+                    data: barDates.map(date => {
+                        const dayData = dailyStatus[date];
+                        if (dayData.total === 0) return 0;
+                        return ((dayData[status] || 0) / dayData.total) * 100;
+                    }),
+                    borderWidth: 0
+                };
+            });
+
+            updateChart('chart-status-fp', 'bar', {
+                labels: barDates.map(formatSpanishDate),
+                datasets: datasets100
+            }, {
+                responsive: true, maintainAspectRatio: false,
+                onClick: (e, elements) => {
+                    if (!elements || elements.length === 0) return;
+                    const el = elements[0];
+                    const status = datasets100[el.datasetIndex].label;
+                    const originalDate = barDates[el.index];
+                    openChartModal(originalDate, status);
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Outfit', size: 10 } } },
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}%` } }
+                },
+                scales: {
+                    x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { stacked: true, min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            });
+
+            // Chart 3: Capacidad Operativa (Stacked Area)
+            updateChart('chart-volume', 'line', {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Volumen Flota Propia (Equipos)',
+                        data: window.kpiDataSeries.map(d => d.FP_Servicio + d.FP_Interno),
+                        borderColor: '#1f77b4', backgroundColor: 'rgba(31, 119, 180, 0.4)',
+                        fill: true, tension: 0.4, pointRadius: 0
+                    },
+                    {
+                        label: 'Volumen Terceros (Equipos)',
+                        data: window.kpiDataSeries.map(d => d.TER_Servicio),
+                        borderColor: '#ff7f0e', backgroundColor: 'rgba(255, 127, 14, 0.4)',
+                        fill: true, tension: 0.4, pointRadius: 0
+                    }
+                ]
+            }, {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Outfit' } } },
+                    filler: { propagate: true }
+                },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            });
+        }
+
+        // Render Driver Productivity Ranking Grid
+        function renderDriverProductivity() {
+            const tbody = document.getElementById('driver-table-body');
+            tbody.innerHTML = '';
+            
+            const driverSearch = document.getElementById('search-driver-input').value.toLowerCase().trim();
+            const driverStats = {};
+
+            filteredData.forEach(row => {
+                let driver = row.driver ? row.driver.trim() : "";
+                if (!driver || driver === 'N/A' || driver.toUpperCase() === 'SIN OPERADOR') return;
+
+                // Normalize casing to avoid duplicates like 'Alexander Mora' vs 'ALEXANDER MORA'
+                driver = driver.toUpperCase();
+
+                // 1. Unify drivers (using .includes to catch any variations, spaces, or slashes)
+                if (driver.includes('ALEXANDER MORA')) driver = 'ALEXANDER MORA';
+                else if (driver.includes('HELBERT MUETE')) driver = 'HELBERT MUETE';
+                else if (driver.includes('CRISTIAN OCHOA')) driver = 'CRISTIAN OCHOA';
+
+                // 2. Exclude invalid drivers
+                const invalidUpper = ['DIA 1', 'DIA 2', 'DIA 3', 'DIA 4', 'DIA 5', 'LODOS'];
+                if (invalidUpper.includes(driver)) return;
+
+                if (!driverStats[driver]) {
+                    driverStats[driver] = { servicio: 0, interno: 0, disponible: 0, mtto: 0, descanso: 0, total: 0 };
+                }
+
+                driverStats[driver].total++;
+                const s = row.status;
+                if (s === 'EN SERVICIO') driverStats[driver].servicio++;
+                else if (s === 'INTERNO SERPET') driverStats[driver].interno++;
+                else if (s === 'DISPONIBLE') driverStats[driver].disponible++;
+                else if (s === 'MANTENIMIENTO') driverStats[driver].mtto++;
+                else driverStats[driver].descanso++;
+            });
+
+            let driversArr = Object.entries(driverStats).map(([name, s]) => {
+                const uptime = ((s.servicio + s.interno) / s.total) * 100;
+                return { name, ...s, uptime };
+            });
+
+            if (driverSearch !== '') {
+                driversArr = driversArr.filter(d => d.name.toLowerCase().includes(driverSearch));
+            }
+
+            const statusFilter = document.getElementById('filter-status').value;
+            if (statusFilter === 'EN SERVICIO') {
+                driversArr.sort((a, b) => b.servicio - a.servicio);
+            } else if (statusFilter === 'INTERNO SERPET') {
+                driversArr.sort((a, b) => b.interno - a.interno);
+            } else if (statusFilter === 'DISPONIBLE') {
+                driversArr.sort((a, b) => b.disponible - a.disponible);
+            } else if (statusFilter === 'MANTENIMIENTO') {
+                driversArr.sort((a, b) => b.mtto - a.mtto);
+            } else if (statusFilter === 'INACTIVOS' || statusFilter === 'DESCANSOS -PERMISOS') {
+                driversArr.sort((a, b) => b.descanso - a.descanso);
+            } else {
+                driversArr.sort((a, b) => b.servicio - a.servicio); // Default
+            }
+
+            document.getElementById('driver-totals').textContent = `Total: ${driversArr.length} conductores identificados`;
+
+            if (driversArr.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-secondary);">
+                            No se encontraron conductores.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            driversArr.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 600; color: #fff;">${d.name}</td>
+                    <td style="font-weight: 700; color: var(--primary);">${d.servicio}</td>
+                    <td>${d.interno}</td>
+                    <td>${d.disponible}</td>
+                    <td style="color: var(--warning);">${d.mtto}</td>
+                    <td style="color: var(--text-muted);">${d.descanso}</td>
+                    <td style="font-weight: 600;">${d.total}</td>
+                    <td style="font-weight: 700; color: ${d.uptime >= 70 ? 'var(--primary)' : d.uptime >= 40 ? 'var(--warning)' : 'var(--danger)'};">
+                        ${d.uptime.toFixed(1)}%
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Render Novedades / Issues Log
+        function renderInsights() {
+            const container = document.getElementById('insights-log');
+            container.innerHTML = '';
+            
+            const exclusions = ['N/A', 'SIN NOVEDAD', 'SE CUMPLE SIN NOVEDAD', 'CUMPLE', 'DISP', 'DISPONIBLE', 'TRUCKING', 'TRUCKIN', 'SERVICIO REALIZADO', 'MTTO', 'DESCANSO'];
+            
+            const issues = filteredData.filter(row => {
+                if (!row.observations) return false;
+                const obs = row.observations.toUpperCase().trim();
+                
+                const isDowntime = (row.status === 'MANTENIMIENTO' || row.status === 'INACTIVOS');
+                const hasInterestingObs = !exclusions.some(exc => obs === exc);
+                
+                return isDowntime && hasInterestingObs;
+            });
+
+            issues.sort((a, b) => b.date.localeCompare(a.date));
+            document.getElementById('insights-count').textContent = `${issues.length} Novedades operativas`;
+
+            if (issues.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 40px; font-size:13px;">
+                        No se registraron novedades ni incidencias en la selección filtrada.
+                    </div>
+                `;
+                return;
+            }
+
+            issues.slice(0, 30).forEach(issue => {
+                const itemDiv = document.createElement('div');
+                const isCritical = issue.observations.toUpperCase().includes('RENUNCIA') || 
+                                   issue.observations.toUpperCase().includes('DAÑO') || 
+                                   issue.observations.toUpperCase().includes('FALLA') ||
+                                   issue.observations.toUpperCase().includes('ACCIDENTE');
+                
+                itemDiv.className = `insight-item ${isCritical ? 'critical' : ''}`;
+                
+                itemDiv.innerHTML = `
+                    <div class="insight-meta">
+                        <span class="insight-vehicle">${issue.plate} (${issue.category})</span>
+                        <span class="insight-date">${formatSpanishDate(issue.date)}</span>
+                    </div>
+                    <div class="insight-text">
+                        <strong>${issue.status}:</strong> ${issue.observations}
+                    </div>
+                    <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">
+                        Conductor: <span>${issue.driver || 'No asignado'}</span> | Cliente: <span>${issue.client}</span>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        // Render Data Table Explorer
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            const totalRecords = filteredData.length;
+            document.getElementById('table-totals').textContent = `Mostrando ${Math.min(displayedRowsLimit, totalRecords)} de ${totalRecords} registros`;
+
+            if (totalRecords === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            No se encontraron registros que coincidan con los filtros.
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination-info').textContent = 'Mostrando 0 - 0';
+                document.getElementById('btn-load-more').style.display = 'none';
+                return;
+            }
+
+            const visibleRows = filteredData.slice(0, displayedRowsLimit);
+            visibleRows.forEach(row => {
+                const tr = document.createElement('tr');
+                const statusClass = STATUS_CLASSES[row.status] || 'disponible';
+                
+                tr.innerHTML = `
+                    <td>${formatSpanishDate(row.date)}</td>
+                    <td>${row.category}</td>
+                    <td style="font-weight:700; color:#fff;">${row.plate}</td>
+                    <td>${row.driver || '<span style="color:var(--text-muted);">Sin Conductor</span>'}</td>
+                    <td><span class="status-pill ${statusClass}">${row.status}</span></td>
+                    <td>${row.client}</td>
+                    <td>${row.location || 'N/A'}</td>
+                    <td>${row.ot || 'N/A'}</td>
+                    <td title="${row.observations}">${row.observations || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('pagination-info').textContent = `Mostrando 1 - ${Math.min(displayedRowsLimit, totalRecords)} de ${totalRecords}`;
+
+            const loadMoreBtn = document.getElementById('btn-load-more');
+            if (displayedRowsLimit >= totalRecords) {
+                loadMoreBtn.style.display = 'none';
+            } else {
+                loadMoreBtn.style.display = 'block';
+            }
+        }
+
+        // Load more rows
+        function loadMore() {
+            displayedRowsLimit += 100;
+            renderTable();
+        }
+
+        // Export filtered data as CSV
+        function exportToCSV() {
+            if (filteredData.length === 0) {
+                alert('No hay datos para exportar.');
+                return;
+            }
+
+            let csvContent = '\uFEFF'; 
+            csvContent += 'Fecha,Categoria,Placa,Conductor,Estado,Cliente,Ubicacion,OT,Observaciones\n';
+
+            filteredData.forEach(row => {
+                const rowArr = [
+                    row.date,
+                    `"${row.category.replace(/"/g, '""')}"`,
+                    row.plate,
+                    `"${(row.driver || '').replace(/"/g, '""')}"`,
+                    row.status,
+                    `"${row.client.replace(/"/g, '""')}"`,
+                    `"${(row.location || '').replace(/"/g, '""')}"`,
+                    `"${(row.ot || '').replace(/"/g, '""')}"`,
+                    `"${(row.observations || '').replace(/"/g, '""')}"`
+                ];
+                csvContent += rowArr.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `serpet_jr_productividad_${new Date().toISOString().slice(0,10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Render Maintenance Alerts (3+ consecutive days)
+        function renderMaintenanceAlerts() {
+            const container = document.getElementById('maintenance-alerts-container');
+            if (!container) return;
+            
+            // 1. Filter Data (Only Proprietary Fleet and Maintenance status)
+            const maintenanceData = filteredData.filter(row => row.category !== 'TERCEROS' && row.status === 'MANTENIMIENTO');
+            
+            // 2. Sort by Plate then Date
+            maintenanceData.sort((a, b) => {
+                if (a.plate < b.plate) return -1;
+                if (a.plate > b.plate) return 1;
+                return a.date.localeCompare(b.date);
+            });
+
+            // 3. Find Streaks
+            const streaks = [];
+            const platesGroup = {};
+            
+            maintenanceData.forEach(row => {
+                if (!platesGroup[row.plate]) platesGroup[row.plate] = [];
+                platesGroup[row.plate].push(row.date);
+            });
+
+            Object.entries(platesGroup).forEach(([plate, dates]) => {
+                let currentStreak = { start: dates[0], end: dates[0], count: 1 };
+                for (let i = 1; i < dates.length; i++) {
+                    const d1 = new Date(dates[i-1]);
+                    const d2 = new Date(dates[i]);
+                    const diffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays === 1) {
+                        currentStreak.end = dates[i];
+                        currentStreak.count++;
+                    } else if (diffDays > 1) {
+                        if (currentStreak.count >= 3) {
+                            streaks.push({ plate, ...currentStreak });
+                        }
+                        currentStreak = { start: dates[i], end: dates[i], count: 1 };
+                    }
+                }
+                if (currentStreak.count >= 3) {
+                    streaks.push({ plate, ...currentStreak });
+                }
+            });
+
+            // 4. Sort descending by count
+            streaks.sort((a, b) => b.count - a.count);
+
+            // 5. Render UI
+            if (streaks.length === 0) {
+                container.innerHTML = `
+                    <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--primary); padding: 16px; border-radius: 8px; color: var(--primary); font-weight: 600;">
+                        ✅ ¡Excelente! Ningún equipo propio ha estado estancado en el taller por 3 días o más consecutivos en este periodo.
+                    </div>
+                `;
+            } else {
+                let html = `
+                    <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); padding: 16px; border-radius: 8px; color: var(--danger); font-weight: 600; margin-bottom: 16px;">
+                        ⚠️ Atención: Se han detectado equipos con lucro cesante prolongado por mantenimiento.
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Equipo (Placa)</th>
+                                    <th>Fecha Ingreso</th>
+                                    <th>Último Reporte</th>
+                                    <th style="color: var(--danger);">Días Consecutivos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                streaks.forEach(s => {
+                    html += `
+                        <tr>
+                            <td style="font-weight: 700; color: #fff;">${s.plate}</td>
+                            <td>${formatSpanishDate(s.start)}</td>
+                            <td>${formatSpanishDate(s.end)}</td>
+                            <td style="font-weight: 700; color: var(--danger);">${s.count} días</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                container.innerHTML = html;
+            }
+        }
+
+        // Setup DOM Events
+        document.addEventListener('DOMContentLoaded', () => {
+            initSelectors();
+
+            // Register event listeners
+            document.getElementById('filter-category').addEventListener('change', updatePlateSelectOptions);
+            document.getElementById('filter-plate').addEventListener('change', updateClientSelectOptions);
+            document.getElementById('btn-apply').addEventListener('click', applyFilters);
+            document.getElementById('btn-reset').addEventListener('click', resetFilters);
+            document.getElementById('btn-load-more').addEventListener('click', loadMore);
+            document.getElementById('btn-export').addEventListener('click', exportToCSV);
+
+            // Search input handlers with debounce
+            let searchTimeout = null;
+            document.getElementById('search-input').addEventListener('input', () => {
+                if (searchTimeout) clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(applyFilters, 300);
+            });
+
+            document.getElementById('search-driver-input').addEventListener('input', () => {
+                if (searchTimeout) clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(renderDriverProductivity, 300);
+            });
+
+            applyFilters();
+        });
+    </script>
+</body>
+</html>
